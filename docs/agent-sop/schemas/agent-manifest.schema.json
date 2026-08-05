@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://miaoxun.local/schemas/agent-manifest-v0.1.json",
-  "title": "Miaoxun Internal Agent Manifest v0.1",
+  "$id": "https://miaoxun.local/schemas/agent-manifest-v0.2.json",
+  "title": "Miaoxun Internal Agent Manifest v0.2",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -15,6 +15,7 @@
     "description",
     "limitations",
     "entrypoints",
+    "catalog",
     "execution",
     "capabilities",
     "permissions",
@@ -24,11 +25,12 @@
     "billing",
     "dependencies",
     "audit",
+    "evaluation",
     "compatibility",
     "operations"
   ],
   "properties": {
-    "schemaVersion": { "const": "0.1" },
+    "schemaVersion": { "const": "0.2" },
     "key": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "maxLength": 64 },
     "name": { "type": "string", "minLength": 1, "maxLength": 80 },
     "version": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$" },
@@ -75,17 +77,61 @@
       "uniqueItems": true,
       "items": { "enum": ["chat", "workspace", "action", "event", "admin"] }
     },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["shortDescription", "capabilities", "whenToUse", "whenNotToUse", "interaction"],
+      "properties": {
+        "shortDescription": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "capabilities": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "items": { "$ref": "#/$defs/publicCapability" }
+        },
+        "whenToUse": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": { "type": "string", "minLength": 1, "maxLength": 180 }
+        },
+        "whenNotToUse": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 8,
+          "items": { "type": "string", "minLength": 1, "maxLength": 180 }
+        },
+        "interaction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["progress", "requiresConfirmation", "artifactAccess"],
+          "properties": {
+            "progress": { "enum": ["none", "stage", "percentage"] },
+            "requiresConfirmation": { "type": "boolean" },
+            "artifactAccess": { "type": "boolean" }
+          }
+        }
+      }
+    },
     "execution": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["mode", "idempotencyRequired", "timeoutSeconds", "cancellable", "resumable"],
+      "required": ["mode", "idempotencyRequired", "timeoutSeconds", "cancellable", "resumable", "checkpoint"],
       "properties": {
         "mode": { "enum": ["synchronous", "asynchronous", "event-driven", "orchestrated"] },
         "idempotencyRequired": { "type": "boolean" },
         "timeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 86400 },
         "cancellable": { "type": "boolean" },
         "resumable": { "type": "boolean" },
-        "maxConcurrentRunsPerUser": { "type": "integer", "minimum": 1, "maximum": 100 }
+        "maxConcurrentRunsPerUser": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "checkpoint": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/checkpoint" }
+          ]
+        },
+        "deduplicationWindowSeconds": { "type": ["integer", "null"], "minimum": 1, "maximum": 604800 },
+        "maxDelegationDepth": { "type": ["integer", "null"], "minimum": 1, "maximum": 10 }
       }
     },
     "capabilities": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "#/$defs/slug" } },
@@ -93,13 +139,13 @@
     "contracts": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["controlPlaneVersion", "inputSchema", "outputSchema", "publicErrorSchema"],
+      "required": ["controlPlaneVersion", "inputSchema", "outputSchema", "publicErrorSchema", "eventSchema"],
       "properties": {
         "controlPlaneVersion": { "type": "string", "minLength": 1 },
         "inputSchema": { "type": "string", "minLength": 1 },
         "outputSchema": { "type": "string", "minLength": 1 },
         "publicErrorSchema": { "type": "string", "minLength": 1 },
-        "eventSchema": { "type": ["string", "null"] },
+        "eventSchema": { "type": "string", "minLength": 1 },
         "domainApiPrefix": { "type": ["string", "null"], "pattern": "^/api/" }
       }
     },
@@ -108,13 +154,14 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": ["type", "contentTypes", "defaultVisibility", "retentionDays", "deletable"],
+        "required": ["type", "contentTypes", "defaultVisibility", "retentionDays", "deletable", "integrityRequired"],
         "properties": {
           "type": { "$ref": "#/$defs/slug" },
           "contentTypes": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
           "defaultVisibility": { "enum": ["private", "unlisted", "public"] },
           "retentionDays": { "type": ["integer", "null"], "minimum": 1 },
           "deletable": { "type": "boolean" },
+          "integrityRequired": { "const": true },
           "viewer": { "type": ["string", "null"] },
           "minimumAppBuild": { "type": ["integer", "null"], "minimum": 1 }
         }
@@ -168,38 +215,97 @@
     "audit": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["eventTypes", "redactedFields", "retentionDays"],
+      "required": ["eventTypes", "redactedFields", "retentionDays", "tracePropagation"],
       "properties": {
         "eventTypes": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
         "redactedFields": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
-        "retentionDays": { "type": "integer", "minimum": 1 }
+        "retentionDays": { "type": "integer", "minimum": 1 },
+        "tracePropagation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["required", "format"],
+          "properties": {
+            "required": { "const": true },
+            "format": { "enum": ["w3c-trace-context"] }
+          }
+        }
+      }
+    },
+    "evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["suitePath", "suiteVersion", "minimumPassingScore", "minimumCaseCount", "requiresHumanJudgement"],
+      "properties": {
+        "suitePath": { "type": "string", "pattern": "^[A-Za-z0-9_./-]+$", "minLength": 1, "maxLength": 240 },
+        "suiteVersion": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$" },
+        "minimumPassingScore": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "minimumCaseCount": { "type": "integer", "minimum": 1, "maximum": 10000 },
+        "requiresHumanJudgement": { "type": "boolean" }
       }
     },
     "compatibility": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["minimumAppBuild", "minimumBackendContract"],
+      "required": ["minimumAppBuild", "minimumBackendContract", "minimumAgentCardSchema"],
       "properties": {
         "minimumAppBuild": { "type": ["integer", "null"], "minimum": 1 },
         "minimumBackendContract": { "type": "string", "minLength": 1 },
+        "minimumAgentCardSchema": { "type": "string", "minLength": 1 },
         "replacesAgentVersion": { "type": ["string", "null"] }
       }
     },
     "operations": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["runbook", "providerKillSwitch", "newRunKillSwitch", "deprecationPolicy"],
+      "required": ["runbook", "providerKillSwitch", "newRunKillSwitch", "deprecationPolicy", "adminControls"],
       "properties": {
         "runbook": { "type": "string", "minLength": 1 },
         "providerKillSwitch": { "type": "string", "minLength": 1 },
         "newRunKillSwitch": { "type": "string", "minLength": 1 },
-        "deprecationPolicy": { "type": "string", "minLength": 1 }
+        "deprecationPolicy": { "type": "string", "minLength": 1 },
+        "adminControls": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["availability", "recentRuns", "metrics", "cost", "evaluation", "killSwitches"],
+          "properties": {
+            "availability": { "const": true },
+            "recentRuns": { "const": true },
+            "metrics": { "const": true },
+            "cost": { "const": true },
+            "evaluation": { "const": true },
+            "killSwitches": { "const": true }
+          }
+        }
       }
     }
   },
   "$defs": {
     "slug": { "type": "string", "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$", "maxLength": 80 },
-    "scope": { "type": "string", "pattern": "^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$", "maxLength": 100 }
+    "scope": { "type": "string", "pattern": "^[a-z][a-z0-9-]*:[a-z][a-z0-9-]*$", "maxLength": 100 },
+    "publicCapability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "label", "description", "inputSummary", "outputSummary"],
+      "properties": {
+        "key": { "$ref": "#/$defs/slug" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "inputSummary": { "type": "string", "minLength": 1, "maxLength": 180 },
+        "outputSummary": { "type": "string", "minLength": 1, "maxLength": 180 }
+      }
+    },
+    "checkpoint": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["schemaVersion", "stateSchema", "maxAgeSeconds", "recoveryPolicy", "compatibilityPolicy"],
+      "properties": {
+        "schemaVersion": { "type": "string", "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)$" },
+        "stateSchema": { "type": "string", "minLength": 1, "maxLength": 240 },
+        "maxAgeSeconds": { "type": "integer", "minimum": 60, "maximum": 2592000 },
+        "recoveryPolicy": { "enum": ["resume-same-version-only", "restart-from-safe-boundary", "manual-recovery"] },
+        "compatibilityPolicy": { "enum": ["same-major-only", "explicit-migration-only"] }
+      }
+    }
   },
   "allOf": [
     {
@@ -296,6 +402,54 @@
           "risk": {
             "type": "object",
             "properties": { "requiresHumanReview": { "const": true } }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "profiles": { "type": "array", "contains": { "const": "asynchronous-generation" } } }, "required": ["profiles"] },
+      "then": {
+        "properties": {
+          "execution": {
+            "type": "object",
+            "required": ["checkpoint"],
+            "properties": {
+              "mode": { "const": "asynchronous" },
+              "resumable": { "const": true },
+              "checkpoint": { "$ref": "#/$defs/checkpoint" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "profiles": { "type": "array", "contains": { "const": "event-driven" } } }, "required": ["profiles"] },
+      "then": {
+        "properties": {
+          "execution": {
+            "type": "object",
+            "required": ["checkpoint", "deduplicationWindowSeconds"],
+            "properties": {
+              "mode": { "const": "event-driven" },
+              "idempotencyRequired": { "const": true },
+              "checkpoint": { "$ref": "#/$defs/checkpoint" },
+              "deduplicationWindowSeconds": { "type": "integer", "minimum": 1 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "profiles": { "type": "array", "contains": { "const": "orchestrator" } } }, "required": ["profiles"] },
+      "then": {
+        "properties": {
+          "execution": {
+            "type": "object",
+            "required": ["maxDelegationDepth"],
+            "properties": {
+              "mode": { "const": "orchestrated" },
+              "maxDelegationDepth": { "type": "integer", "minimum": 1 }
+            }
           }
         }
       }

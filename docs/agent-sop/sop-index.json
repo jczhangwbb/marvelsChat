@@ -1,7 +1,7 @@
 {
-  "schemaVersion": "0.1",
+  "schemaVersion": "0.2",
   "documentId": "MX-AGENT-SOP-INDEX",
-  "sopVersion": "0.1.0",
+  "sopVersion": "0.2.0",
   "status": "trial",
   "scope": "miaoxun-internal-agents",
   "humanEntryPoint": "README.md",
@@ -9,12 +9,24 @@
     "README.md",
     "command-contract.md",
     "quality-gates.json",
-    "schemas/agent-manifest.schema.json"
+    "schemas/agent-manifest.schema.json",
+    "schemas/agent-card.schema.json",
+    "schemas/runtime-status.schema.json",
+    "schemas/agent-event.schema.json",
+    "schemas/evaluation-suite.schema.json"
   ],
   "machineContracts": {
     "manifestSchema": "schemas/agent-manifest.schema.json",
+    "agentCardSchema": "schemas/agent-card.schema.json",
+    "runtimeStatusSchema": "schemas/runtime-status.schema.json",
+    "agentEventSchema": "schemas/agent-event.schema.json",
+    "evaluationSuiteSchema": "schemas/evaluation-suite.schema.json",
     "qualityGates": "quality-gates.json",
-    "manifestExample": "templates/agent-manifest.example.json"
+    "manifestExample": "templates/agent-manifest.example.json",
+    "agentCardExample": "templates/agent-card.example.json",
+    "runtimeStatusExample": "templates/runtime-status.example.json",
+    "agentEventExample": "templates/agent-event.example.json",
+    "evaluationSuiteExample": "templates/evaluation-suite.example.json"
   },
   "templates": [
     "templates/01-proposal.md",
@@ -25,7 +37,10 @@
     "templates/06-calibration-record.md",
     "templates/07-release-evidence.md",
     "templates/08-runbook.md",
-    "templates/09-retrospective.md"
+    "templates/09-retrospective.md",
+    "templates/10-checkpoint-and-progress.md",
+    "templates/11-evaluation-suite.md",
+    "templates/12-agent-card-and-catalog.md"
   ],
   "lifecycleStages": ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10"],
   "qualityGates": ["G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7"],
@@ -45,6 +60,7 @@
     "agent:new": { "status": "specified-not-implemented" },
     "agent:check": { "status": "specified-not-implemented" },
     "agent:test": { "status": "specified-not-implemented" },
+    "agent:eval": { "status": "specified-not-implemented" },
     "agent:smoke": { "status": "specified-not-implemented" },
     "agent:release": { "status": "specified-not-implemented" }
   },
@@ -61,7 +77,8 @@
     "template": "templates/09-retrospective.md"
   },
   "storagePolicy": {
-    "location": "local-design-directory",
-    "commitToRepository": false
+    "location": "docs/agent-sop",
+    "commitToRepository": true,
+    "repositoryHistoryIsTheVersionRecord": true
   }
 }

@@ -5,7 +5,11 @@
 
 ## AgentRun 创建
 
-记录 endpoint、鉴权、权限、Idempotency-Key、输入 Schema、确认版本、成功响应和稳定错误码。
+记录 endpoint、鉴权、权限、Idempotency-Key、输入 Schema、确认版本、成功响应、`requestId/runId/traceId` 和稳定错误码。
+
+## AgentCard 与可用性
+
+记录 Manifest 到 AgentCard 的字段投影、禁止字段、最低 App build、public availability 和 route eligibility 的映射。源 Manifest、Provider 配置、环境变量和原始错误不得成为客户端 DTO。
 
 ## 状态机
 
@@ -17,11 +21,15 @@
 
 ## 事件
 
-列出事件名称、Schema、顺序保证、重复处理、断线恢复和保留期。
+列出事件名称、`schemas/agent-event.schema.json`、`runId + attempt + sequence` 顺序保证、`deliveryKey` 重复处理、`afterSequence` 断线恢复、死信处理和保留期。说明哪些 stage/进度字段可对用户展示。
+
+## Checkpoint
+
+列出 Checkpoint schema、最小状态、最大存活期、加密/访问控制、恢复边界、兼容策略、版本迁移、取消和未知计费时的行为。
 
 ## Artifact
 
-逐类列出类型、MIME、大小、格式版本、所有权、默认可见性、查看器、移动端版本、保留、分享和删除。
+逐类列出类型、MIME、大小、格式版本、内容摘要/校验、所有权、默认可见性、查看器、移动端版本、保留、分享和删除。
 
 ## 错误
 

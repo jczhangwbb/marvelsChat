@@ -1,4 +1,4 @@
-# Agent SOP v0.1 试行复盘
+# Agent SOP v0.2 试行复盘
 
 - Pilot Agent: `REQUIRED_AGENT_KEY`
 - 开始 / 结束日期: `REQUIRED_DATES`
@@ -15,6 +15,10 @@
 ## Agent 可执行性
 
 记录开发 Agent 无法判断的字段、非确定性规则、缺少的命令和错误的自动推断。
+
+## 运行与质量
+
+记录 AgentCard/RuntimeStatus 是否发生漂移、事件回放和 Checkpoint 恢复是否可用、EvaluationSuite 是否识别了真实质量问题，以及人工 rubric 是否可重复执行。
 
 ## 门禁效果
 

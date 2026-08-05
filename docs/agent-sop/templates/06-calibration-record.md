@@ -15,7 +15,7 @@
 
 ## 执行
 
-记录 requestId、runId、私有 Provider task reference、提交时间、结束时间、状态和重试次数。
+记录 requestId、runId、traceId、attempt、私有 Provider task reference、提交时间、结束时间、状态、事件 sequence 范围和重试次数。
 
 ## 费用
 
@@ -23,7 +23,7 @@
 
 ## 质量
 
-记录自动指标、人工验收、Artifact 格式/大小/可用性、客户端展示和已知缺陷。
+记录 EvaluationSuite/fixture/rubric 版本、自动指标、人工验收、Artifact 格式/大小/内容摘要/可用性、客户端展示和已知缺陷。
 
 ## 结论
 

@@ -12,7 +12,7 @@
 
 ## Gate Results
 
-逐项记录 G0-G7 状态、命令、证据路径和时间。适用阻塞门禁必须全部通过。
+逐项记录 G0-G7 状态、命令、证据路径和时间。附 Manifest、AgentCard、RuntimeStatus 和 EvaluationSuite 的版本/摘要。适用阻塞门禁必须全部通过。
 
 ## Database and Storage
 
@@ -20,11 +20,11 @@
 
 ## Compatibility
 
-记录最低 App build、后端契约、Artifact 查看器版本和旧任务验证。
+记录最低 App build、后端契约、AgentCard schema、Artifact 查看器版本、旧任务读取、事件回放和 Checkpoint 恢复验证。
 
 ## Configuration
 
-只记录配置项名称及 `configured/missing`，禁止记录值。明确 Provider、新任务、allowlist 和预算开关预期状态。
+只记录配置项名称及 `configured/missing`，禁止记录值。明确 Provider、新任务、allowlist 和预算开关预期状态，以及 public availability 与 route eligibility 预期。
 
 ## Deployment and Rollback
 

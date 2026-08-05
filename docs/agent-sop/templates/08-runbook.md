@@ -6,15 +6,15 @@
 
 ## Health and Readiness
 
-列出 liveness、readiness、Provider、数据库、队列、OSS 和 Artifact 查看器检查方式。
+列出 lifecycle、operator enabled、liveness、readiness、capacity、route eligibility、Provider、数据库、队列、OSS、事件回放、Checkpoint 和 Artifact 查看器检查方式。
 
 ## Dashboards and Alerts
 
-列出成功率、P95、失败码、队列、费用、预算和存储监控及阈值。
+列出成功率、P50/P95、失败码、队列、事件回放/死信、Checkpoint 恢复、费用、预算、评测漂移和存储监控及阈值。
 
 ## Safe Controls
 
-记录 Provider kill switch、新 AgentRun kill switch、limited release、用户授权撤销和事件订阅暂停方式。禁止在本文件记录密钥值。
+记录 Provider kill switch、新 AgentRun kill switch、limited release、用户授权撤销和事件订阅暂停方式。记录每个操作的权限、审计和恢复条件。禁止在本文件记录密钥值。
 
 ## Common Incidents
 
