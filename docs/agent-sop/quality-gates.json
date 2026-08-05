@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "0.1",
+  "documentId": "MX-AGENT-QUALITY-GATES",
+  "sopVersion": "0.1.0",
+  "status": "trial",
+  "gates": [
+    {
+      "id": "G0",
+      "name": "manifest-and-static",
+      "blocking": true,
+      "command": "agent:check",
+      "evidence": ["manifest-validation.json", "static-checks.json"]
+    },
+    {
+      "id": "G1",
+      "name": "unit",
+      "blocking": true,
+      "command": "agent:test",
+      "evidence": ["unit-tests.json"]
+    },
+    {
+      "id": "G2",
+      "name": "contracts",
+      "blocking": true,
+      "command": "agent:test",
+      "evidence": ["contract-tests.json", "compatibility-matrix.json"]
+    },
+    {
+      "id": "G3",
+      "name": "security-privacy-cost",
+      "blocking": true,
+      "command": "agent:test",
+      "evidence": ["threat-model.md", "security-tests.json", "risk-approval.json"]
+    },
+    {
+      "id": "G4",
+      "name": "integration",
+      "blocking": true,
+      "command": "agent:test",
+      "evidence": ["integration-tests.json", "migration-replay.json"]
+    },
+    {
+      "id": "G5",
+      "name": "miaoxun-sandbox-e2e",
+      "blocking": true,
+      "command": "agent:smoke",
+      "evidence": ["sandbox-smoke.json", "artifact-verification.json"]
+    },
+    {
+      "id": "G6",
+      "name": "real-provider-calibration",
+      "blocking": "when-applicable",
+      "command": "agent:smoke --allow-approved-paid-calibration",
+      "evidence": ["calibration-record.md", "billing-evidence.json", "quality-evidence.json"]
+    },
+    {
+      "id": "G7",
+      "name": "release-and-operations",
+      "blocking": true,
+      "command": "agent:release",
+      "evidence": ["release-evidence.md", "readiness.json", "rollback-verification.json"]
+    }
+  ],
+  "profileRequirements": {
+    "conversational": ["prompt-evaluation", "context-boundary", "permission-refusal"],
+    "synchronous-tool": ["timeout", "idempotency", "side-effect-verification"],
+    "asynchronous-generation": ["state-machine", "concurrent-claim", "resume", "cancel", "event-order"],
+    "orchestrator": ["child-permissions", "loop-limit", "compensation", "call-tree-audit"],
+    "event-driven": ["deduplication", "out-of-order", "replay", "pause", "dead-letter"],
+    "external-provider": ["provider-contract", "timeout", "safe-error-mapping", "calibration"],
+    "artifact-producing": ["ownership", "format-validation", "viewer", "retention", "deletion"],
+    "paid": ["user-quota", "global-budget", "billing-disposition", "retry-safety", "circuit-breaker"],
+    "sensitive-data": ["consent", "data-minimization", "redaction", "retention", "account-deletion"],
+    "high-risk-action": ["second-confirmation", "human-or-admin-approval", "reversal-or-compensation"]
+  }
+}

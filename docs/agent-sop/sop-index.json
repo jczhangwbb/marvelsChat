@@ -1,0 +1,67 @@
+{
+  "schemaVersion": "0.1",
+  "documentId": "MX-AGENT-SOP-INDEX",
+  "sopVersion": "0.1.0",
+  "status": "trial",
+  "scope": "miaoxun-internal-agents",
+  "humanEntryPoint": "README.md",
+  "normativeFiles": [
+    "README.md",
+    "command-contract.md",
+    "quality-gates.json",
+    "schemas/agent-manifest.schema.json"
+  ],
+  "machineContracts": {
+    "manifestSchema": "schemas/agent-manifest.schema.json",
+    "qualityGates": "quality-gates.json",
+    "manifestExample": "templates/agent-manifest.example.json"
+  },
+  "templates": [
+    "templates/01-proposal.md",
+    "templates/02-risk-assessment.md",
+    "templates/03-api-artifact-contract.md",
+    "templates/04-threat-model.md",
+    "templates/05-test-matrix.md",
+    "templates/06-calibration-record.md",
+    "templates/07-release-evidence.md",
+    "templates/08-runbook.md",
+    "templates/09-retrospective.md"
+  ],
+  "lifecycleStages": ["S0", "S1", "S2", "S3", "S4", "S5", "S6", "S7", "S8", "S9", "S10"],
+  "qualityGates": ["G0", "G1", "G2", "G3", "G4", "G5", "G6", "G7"],
+  "supportedProfiles": [
+    "conversational",
+    "synchronous-tool",
+    "asynchronous-generation",
+    "orchestrator",
+    "event-driven",
+    "external-provider",
+    "artifact-producing",
+    "paid",
+    "sensitive-data",
+    "high-risk-action"
+  ],
+  "commands": {
+    "agent:new": { "status": "specified-not-implemented" },
+    "agent:check": { "status": "specified-not-implemented" },
+    "agent:test": { "status": "specified-not-implemented" },
+    "agent:smoke": { "status": "specified-not-implemented" },
+    "agent:release": { "status": "specified-not-implemented" }
+  },
+  "executionRules": {
+    "allApplicableGatesAreBlocking": true,
+    "realPaidCallsRequireExplicitHumanApproval": true,
+    "productionReleaseRequiresExplicitHumanApproval": true,
+    "secretsInArgumentsLogsOrEvidenceAreForbidden": true,
+    "missingDecisionMustNotBeInferred": true
+  },
+  "trialReview": {
+    "required": true,
+    "trigger": "after-one-complete-non-3d-agent-pilot",
+    "template": "templates/09-retrospective.md"
+  },
+  "storagePolicy": {
+    "location": "local-design-directory",
+    "commitToRepository": false
+  }
+}
